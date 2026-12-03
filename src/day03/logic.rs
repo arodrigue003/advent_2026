@@ -1,8 +1,7 @@
-use std::collections::HashSet;
-
 use colored::Colorize;
+use rapidhash::RapidHashSet;
 
-pub fn solve_part_one(grid: &HashSet<(i32, i32)>) -> u32 {
+pub fn solve_part_one(grid: &RapidHashSet<(i32, i32)>) -> u32 {
     grid.iter()
         .flat_map(|p1| {
             grid.iter().map(move |p2| (p1, p2)).filter_map(|(p1, p2)| {
@@ -19,7 +18,7 @@ pub fn solve_part_one(grid: &HashSet<(i32, i32)>) -> u32 {
         / 4
 }
 
-pub fn solve_part_two(grid: &HashSet<(i32, i32)>) -> u32 {
+pub fn solve_part_two(grid: &RapidHashSet<(i32, i32)>) -> u32 {
     grid.iter()
         .flat_map(|p1| {
             grid.iter().map(move |p2| (p1, p2)).filter_map(|(p1, p2)| {
@@ -51,7 +50,7 @@ fn display_square(
     p2: &(i32, i32),
     p3: &(i32, i32),
     p4: &(i32, i32),
-    grid: &HashSet<(i32, i32)>,
+    grid: &RapidHashSet<(i32, i32)>,
 ) {
     if p3.0 < 0 || p3.1 < 0 || p4.0 < 0 || p4.1 < 0 {
         return;

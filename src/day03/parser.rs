@@ -1,6 +1,6 @@
-use std::collections::HashSet;
+use rapidhash::RapidHashSet;
 
-pub fn parse_input(input: String) -> HashSet<(i32, i32)> {
+pub fn parse_input(input: String) -> RapidHashSet<(i32, i32)> {
     input
         .lines()
         .enumerate()
