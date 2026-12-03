@@ -5,9 +5,10 @@ pub fn solve_part_one(grid: &RapidHashSet<(i32, i32)>) -> u32 {
     grid.iter()
         .flat_map(|p1| {
             grid.iter().map(move |p2| (p1, p2)).filter_map(|(p1, p2)| {
-                if p1 == p2 || p2.1.abs_diff(p1.1) != p2.0.abs_diff(p1.0) {
+                let offset = p2.1 - p1.1;
+                if p1.0 != p2.0 || p1.1 >= p2.1 {
                     None
-                } else if grid.contains(&(p1.0, p2.1)) && grid.contains(&(p2.0, p1.1)) {
+                } else if grid.contains(&(p2.0+offset, p2.1)) && grid.contains(&(p1.0+offset, p1.1)) {
                     Some(1)
                 } else {
                     None
@@ -15,7 +16,6 @@ pub fn solve_part_one(grid: &RapidHashSet<(i32, i32)>) -> u32 {
             })
         })
         .sum::<u32>()
-        / 4
 }
 
 pub fn solve_part_two(grid: &RapidHashSet<(i32, i32)>) -> u32 {
