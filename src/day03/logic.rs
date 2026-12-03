@@ -21,29 +21,33 @@ pub fn solve_part_one(grid: &RapidHashSet<(i32, i32)>) -> u32 {
 }
 
 pub fn solve_part_two(grid: &RapidHashSet<(i32, i32)>) -> u32 {
-    grid.iter()
-        .flat_map(|p1| {
-            grid.iter().map(move |p2| (p1, p2)).filter_map(|(p1, p2)| {
-                if p1 == p2 {
-                    None
+    let mut grid_vec: Vec<_> = grid.iter().collect();
+    grid_vec.sort();
+    let grid_vec = &grid_vec;
+    let len = grid.len();
+    (0..len)
+        .into_iter()
+        .flat_map(|i1| {
+            (i1 + 1..len).into_iter().map(move |i2| {
+                let p1 = grid_vec[i1];
+                let p2 = grid_vec[i2];
+
+                let x_offset = p2.0 - p1.0;
+                let y_offset = p2.1 - p1.1;
+                let p3 = (p2.0 + y_offset, p2.1 - x_offset);
+                let p4 = (p3.0 - x_offset, p3.1 - y_offset);
+
+                // display_square(p1, p2, &p3, &p4, grid);
+
+                if grid.contains(&p3) && grid.contains(&p4) {
+                    1
                 } else {
-                    let x_offset = p2.0 - p1.0;
-                    let y_offset = p2.1 - p1.1;
-                    let p3 = (p2.0 + y_offset, p2.1 - x_offset);
-                    let p4 = (p3.0 - x_offset, p3.1 - y_offset);
-
-                    // display_square(p1, p2, &p3, &p4, grid);
-
-                    if grid.contains(&p3) && grid.contains(&p4) {
-                        Some(1)
-                    } else {
-                        None
-                    }
+                    0
                 }
             })
         })
         .sum::<u32>()
-        / 4
+        / 2
 }
 
 #[allow(dead_code)]
