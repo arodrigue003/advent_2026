@@ -2,16 +2,18 @@ use colored::Colorize;
 use rapidhash::RapidHashSet;
 
 pub fn solve_part_one(grid: &RapidHashSet<(i32, i32)>) -> u32 {
+    let max_y = grid.iter().map(|p| p.1).max().unwrap();
     grid.iter()
         .flat_map(|p1| {
-            grid.iter().map(move |p2| (p1, p2)).filter_map(|(p1, p2)| {
-                let offset = p2.1 - p1.1;
-                if p1.0 != p2.0 || p1.1 >= p2.1 {
-                    None
-                } else if grid.contains(&(p2.0+offset, p2.1)) && grid.contains(&(p1.0+offset, p1.1)) {
-                    Some(1)
+            (p1.1 + 1..=max_y).map(|y| {
+                let offset = y - p1.1;
+                if grid.contains(&(p1.0, p1.1 + offset))
+                    && grid.contains(&(p1.0 + offset, p1.1 + offset))
+                    && grid.contains(&(p1.0 + offset, p1.1))
+                {
+                    1
                 } else {
-                    None
+                    0
                 }
             })
         })
