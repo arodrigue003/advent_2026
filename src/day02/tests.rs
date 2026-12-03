@@ -11,5 +11,5 @@ fn test_part_one() {
 
 #[test]
 fn test_part_two() {
-    test_part_two_common(Day02::default(), INPUT_EXAMPLE_2, 0);
+    test_part_two_common(Day02::default(), INPUT_EXAMPLE_2, 103);
 }

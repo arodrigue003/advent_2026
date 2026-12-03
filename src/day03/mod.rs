@@ -5,13 +5,15 @@ mod parser;
 #[cfg(test)]
 mod tests;
 
+use std::collections::HashSet;
+
 use crate::day03::logic::{solve_part_one, solve_part_two};
 use crate::day03::parser::parse_input;
 use crate::models::AdventSolution;
 
 #[derive(Default)]
 pub struct Day03 {
-    parsed_data: Option<String>,
+    parsed_data: Option<HashSet<(i32, i32)>>,
 }
 
 impl AdventSolution for Day03 {

@@ -11,6 +11,7 @@ edition = "2021"
 
 [dependencies]
 clap = { version = "4.4.11", features = ["derive"] }
+colored = "3.1.1"
 comfy-table = "7.1.0"
 #fraction = "0.15.3"
 #itertools = "0.14.0"
