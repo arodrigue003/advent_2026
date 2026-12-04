@@ -32,6 +32,10 @@ pub fn solve_part_two(grid: &RapidHashSet<(i32, i32)>) -> u32 {
                 let p1 = grid_vec[i1];
                 let p2 = grid_vec[i2];
 
+                if p2.1 > p1.1 {
+                    return 0;
+                }
+
                 let x_offset = p2.0 - p1.0;
                 let y_offset = p2.1 - p1.1;
                 let p3 = (p2.0 + y_offset, p2.1 - x_offset);
@@ -47,7 +51,6 @@ pub fn solve_part_two(grid: &RapidHashSet<(i32, i32)>) -> u32 {
             })
         })
         .sum::<u32>()
-        / 2
 }
 
 #[allow(dead_code)]
