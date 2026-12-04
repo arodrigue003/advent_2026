@@ -11,7 +11,7 @@ use crate::models::AdventSolution;
 
 #[derive(Default)]
 pub struct Day04 {
-    parsed_data: Option<Vec<Vec<Option<i8>>>>,
+    parsed_data: Option<Vec<Vec<i8>>>,
 }
 
 impl AdventSolution for Day04 {
