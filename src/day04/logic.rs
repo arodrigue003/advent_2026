@@ -2,15 +2,17 @@ fn get_barcode_minimum_cost(barcode: &[i8]) -> usize {
     'outer: for i in 1..=barcode.len() {
         for j in 0..i {
             let mut search = 0;
-            // We will add values for each pos of our window
-            for k in (j..barcode.len()).step_by(i) {
-                search |= barcode[k];
-                if search != 0 && barcode[k] != 0 && search != barcode[k] {
-                    continue 'outer
+            let mut k = j;
+            while k < barcode.len() {
+                let value = barcode[k];
+                search |= value;
+                if value != 0 && search != value {
+                    continue 'outer;
                 }
+                k += i;
             }
         }
-        return i
+        return i;
     }
 
     unreachable!()
