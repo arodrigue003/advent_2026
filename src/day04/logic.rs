@@ -1,5 +1,5 @@
 fn get_barcode_minimum_cost(barcode: &[i8]) -> usize {
-    'outer: for i in 1..=barcode.len() {
+    'outer: for i in 1..barcode.len() {
         for j in 0..i {
             let mut search = 0;
             let mut k = j;
@@ -15,7 +15,7 @@ fn get_barcode_minimum_cost(barcode: &[i8]) -> usize {
         return i;
     }
 
-    unreachable!()
+    barcode.len()
 }
 
 pub fn solve_part_one(barcodes: &[Vec<i8>]) -> usize {
@@ -31,7 +31,7 @@ pub fn solve_part_two(data: &[Vec<i8>]) -> usize {
     // Create the new barcode
     let barcode: Vec<_> = data
         .iter()
-        .flat_map(|barcode| barcode.iter())
+        .flatten()
         .cloned()
         .collect();
     get_barcode_minimum_cost(&barcode)
