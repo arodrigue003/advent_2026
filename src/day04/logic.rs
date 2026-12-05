@@ -29,10 +29,6 @@ pub fn solve_part_one(barcodes: &[Vec<i8>]) -> usize {
 
 pub fn solve_part_two(data: &[Vec<i8>]) -> usize {
     // Create the new barcode
-    let barcode: Vec<_> = data
-        .iter()
-        .flatten()
-        .cloned()
-        .collect();
+    let barcode: Vec<_> = data.iter().flatten().cloned().collect();
     get_barcode_minimum_cost(&barcode)
 }
