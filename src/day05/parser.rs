@@ -62,14 +62,14 @@ pub fn parse_button(input: &str) -> IResult<&str, Button> {
 }
 
 pub fn parse_input(input: String) -> Vec<Button> {
-    let (res, rotations) = terminated(separated_list1(space1, parse_button), line_ending)
+    let (res, buttons) = terminated(separated_list1(space1, parse_button), line_ending)
         .parse(&input)
         .unwrap();
     if !res.is_empty() {
         panic!("Unable to fully parse the input: {}", res);
     }
 
-    rotations
+    buttons
 }
 
 #[cfg(test)]
