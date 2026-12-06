@@ -13,5 +13,6 @@ pub struct PreparedDay06 {
     pub corners: Vec<NodeIndex>,
     pub corner_distances: Vec<RapidHashMap<NodeIndex, i32>>,
     pub max_distance: i32,
+    pub is_test: bool,
 }
 

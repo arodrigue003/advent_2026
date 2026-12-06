@@ -6,7 +6,10 @@ use petgraph::dot::Dot;
 use petgraph::Graph;
 use rapidhash::{HashMapExt, RapidHashMap, RapidHashSet};
 
-const FIRST_NODE_COORDS: [(i32, i32); 3] = [(47, 30), (29, 59), (56, 35)];
+const TEST_FIRST_NODE_COORDS: [(i32, i32); 3] = [(11, 20), (10, 22), (12, 20)];
+const REAL_FIRST_NODE_COORDS: [(i32, i32); 3] = [(47, 30), (29, 59), (56, 35)];
+const TEST_TARGET_NODE: u32 = 7;
+const REAL_TARGET_NODE: u32 = 2026;
 
 pub fn prepare(connections: &[Connection]) -> PreparedDay06 {
     // Create an undirected graph
@@ -75,6 +78,7 @@ pub fn prepare(connections: &[Connection]) -> PreparedDay06 {
         corners,
         corner_distances,
         max_distance,
+        is_test: connections.len() < 100,
     }
 }
 
@@ -101,6 +105,11 @@ pub fn solve_part_one(prepared: &PreparedDay06) -> u32 {
 
 pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
     let middle_distance = prepared.max_distance / 2;
+    let (first_node_coords, target_node) = if prepared.is_test {
+        (TEST_FIRST_NODE_COORDS, TEST_TARGET_NODE)
+    } else {
+        (REAL_FIRST_NODE_COORDS, REAL_TARGET_NODE)
+    };
 
     // Part 2
     // 1. Locate borders
@@ -135,9 +144,9 @@ pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
         .collect();
 
     // Offsets of node 2 and node 3 relative to node 1
-    let (x1, y1) = FIRST_NODE_COORDS[0];
-    let (x2, y2) = FIRST_NODE_COORDS[1];
-    let (x3, y3) = FIRST_NODE_COORDS[2];
+    let (x1, y1) = first_node_coords[0];
+    let (x2, y2) = first_node_coords[1];
+    let (x3, y3) = first_node_coords[2];
     let dx2 = x2 - x1;
     let dy2 = y2 - y1;
     let dx3 = x3 - x1;
@@ -217,7 +226,8 @@ pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
         (x_max.1, y_max.1),
     );
 
-    // 3. Triangulate 2026
+    // 3. Triangulate target
+    let target_index = prepared.nodes[target_node as usize];
     let mut candidates: RapidHashMap<_, i32> = RapidHashMap::new();
     let corners_with_distance = vec![top_left, top_right, bot_left, bot_right];
     for (corner, coordinate) in corners_with_distance {
@@ -227,26 +237,31 @@ pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
             .position(|n| n == corner)
             .unwrap();
         let distance = &prepared.corner_distances[corner_index];
-        let distance_to_2026 = distance[&prepared.nodes[2026]];
+        let distance_to_target = distance[&target_index];
 
-        // Now create the list of position where 2026 could be at this distance
-        for i in 0..distance_to_2026 {
-            // 1. Top right diagonal
-            *candidates
-                .entry((coordinate.0 - distance_to_2026 + i, coordinate.1 + i))
-                .or_default() += 1;
-            // 2. Bot right diagonal
-            *candidates
-                .entry((coordinate.0 + i, coordinate.1 + distance_to_2026 - i))
-                .or_default() += 1;
-            // 3. Bot left diagonal
-            *candidates
-                .entry((coordinate.0 + distance_to_2026 - i, coordinate.1 - i))
-                .or_default() += 1;
-            // 4. top left diagonal
-            *candidates
-                .entry((coordinate.0 - i, coordinate.1 - distance_to_2026 + i))
-                .or_default() += 1;
+        if distance_to_target == 0 {
+            // A diamond with a radius of 0 is only the point itself
+            *candidates.entry(coordinate).or_default() += 1;
+        } else {
+            // Now create the list of position where the target could be at this distance
+            for i in 0..distance_to_target {
+                // 1. Top right diagonal
+                *candidates
+                    .entry((coordinate.0 - distance_to_target + i, coordinate.1 + i))
+                    .or_default() += 1;
+                // 2. Bot right diagonal
+                *candidates
+                    .entry((coordinate.0 + i, coordinate.1 + distance_to_target - i))
+                    .or_default() += 1;
+                // 3. Bot left diagonal
+                *candidates
+                    .entry((coordinate.0 + distance_to_target - i, coordinate.1 - i))
+                    .or_default() += 1;
+                // 4. top left diagonal
+                *candidates
+                    .entry((coordinate.0 - i, coordinate.1 - distance_to_target + i))
+                    .or_default() += 1;
+            }
         }
     }
     // points that are present for times are possible
@@ -255,7 +270,7 @@ pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
         .filter(|(_, rep)| *rep == 4)
         .map(|(pos, _)| pos)
         .collect();
-    assert_eq!(matches.len(), 1, "Unable to triangulate 2026");
+    assert_eq!(matches.len(), 1, "Unable to triangulate target");
     let (x, y) = matches[0];
     (10_000 * x + y) as u32
 }

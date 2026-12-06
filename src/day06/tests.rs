@@ -10,5 +10,6 @@ fn test_part_one() {
 
 #[test]
 fn test_part_two() {
-    test_part_two_common(Day06::default(), INPUT_EXAMPLE, 0);
+    // (12,22) encoded at 10_000*12+22
+    test_part_two_common(Day06::default(), INPUT_EXAMPLE, 120022);
 }
