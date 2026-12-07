@@ -4,7 +4,7 @@ use rapidhash::RapidHashMap;
 #[derive(Debug, Eq, PartialEq)]
 pub struct Connection {
     pub node: u32,
-    pub neighbors: Vec<u32>
+    pub neighbors: Vec<u32>,
 }
 
 pub struct PreparedDay06 {
@@ -15,4 +15,3 @@ pub struct PreparedDay06 {
     pub max_distance: i32,
     pub is_test: bool,
 }
-

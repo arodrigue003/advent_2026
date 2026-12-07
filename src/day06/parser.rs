@@ -1,8 +1,9 @@
-use crate::day06::models::Connection;
 use nom::character::complete::{char, line_ending, u32};
 use nom::combinator::{map, opt};
 use nom::multi::{many1, separated_list1};
 use nom::{IResult, Parser};
+
+use crate::day06::models::Connection;
 
 fn parse_connection(input: &str) -> IResult<&str, Connection> {
     map(
@@ -18,9 +19,7 @@ fn parse_connection(input: &str) -> IResult<&str, Connection> {
 }
 
 pub fn parse_input(input: String) -> Vec<Connection> {
-    let (res, connections) = many1(parse_connection)
-        .parse(&input)
-        .unwrap();
+    let (res, connections) = many1(parse_connection).parse(&input).unwrap();
     if !res.is_empty() {
         panic!("Unable to fully parse the input: {}", res);
     }
@@ -33,10 +32,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_connection(){
-        assert_eq!(parse_connection("5-7,6,2").unwrap(), ("", Connection {
-            node: 5,
-            neighbors: vec![7,6,2],
-        }))
+    fn test_parse_connection() {
+        assert_eq!(
+            parse_connection("5-7,6,2").unwrap(),
+            (
+                "",
+                Connection {
+                    node: 5,
+                    neighbors: vec![7, 6, 2],
+                }
+            )
+        )
     }
 }

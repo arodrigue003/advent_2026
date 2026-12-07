@@ -5,13 +5,16 @@ mod parser;
 #[cfg(test)]
 mod tests;
 
+use rapidhash::RapidHashMap;
+
 use crate::day07::logic::{solve_part_one, solve_part_two};
+use crate::day07::models::Instruction;
 use crate::day07::parser::parse_input;
 use crate::models::AdventSolution;
 
 #[derive(Default)]
 pub struct Day07 {
-    parsed_data: Option<String>,
+    parsed_data: Option<RapidHashMap<String, Instruction>>,
 }
 
 impl AdventSolution for Day07 {
@@ -20,10 +23,10 @@ impl AdventSolution for Day07 {
     }
 
     fn solve_part_one(&self) -> i128 {
-        solve_part_one(self.parsed_data.as_ref().unwrap()) as i128
+        solve_part_one(self.parsed_data.as_ref().unwrap())
     }
 
     fn solve_part_two(&self) -> i128 {
-        solve_part_two(self.parsed_data.as_ref().unwrap()) as i128
+        solve_part_two(self.parsed_data.as_ref().unwrap())
     }
 }

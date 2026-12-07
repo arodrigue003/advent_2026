@@ -1,10 +1,11 @@
-use crate::day06::models::{Connection, PreparedDay06};
 use petgraph::algo::{astar, dijkstra};
-use petgraph::graph::{NodeIndex, UnGraph};
 #[allow(unused_imports)]
 use petgraph::dot::Dot;
+use petgraph::graph::{NodeIndex, UnGraph};
 use petgraph::Graph;
 use rapidhash::{HashMapExt, RapidHashMap, RapidHashSet};
+
+use crate::day06::models::{Connection, PreparedDay06};
 
 const TEST_FIRST_NODE_COORDS: [(i32, i32); 3] = [(11, 20), (10, 22), (12, 20)];
 const REAL_FIRST_NODE_COORDS: [(i32, i32); 3] = [(47, 30), (29, 59), (56, 35)];
@@ -55,11 +56,7 @@ pub fn prepare(connections: &[Connection]) -> PreparedDay06 {
     // 3. Compute the distance of every corner to every other nodes of the graph
     let corner_distances: Vec<RapidHashMap<NodeIndex, i32>> = corners
         .iter()
-        .map(|corner| {
-            dijkstra(&graph, *corner, None, |_| 1)
-                .into_iter()
-                .collect()
-        })
+        .map(|corner| dijkstra(&graph, *corner, None, |_| 1).into_iter().collect())
         .collect();
 
     // 4. Get the maximal distance between 2 corner
@@ -231,11 +228,7 @@ pub fn solve_part_two(prepared: &PreparedDay06) -> u32 {
     let mut candidates: RapidHashMap<_, i32> = RapidHashMap::new();
     let corners_with_distance = vec![top_left, top_right, bot_left, bot_right];
     for (corner, coordinate) in corners_with_distance {
-        let corner_index = prepared
-            .corners
-            .iter()
-            .position(|n| n == corner)
-            .unwrap();
+        let corner_index = prepared.corners.iter().position(|n| n == corner).unwrap();
         let distance = &prepared.corner_distances[corner_index];
         let distance_to_target = distance[&target_index];
 
