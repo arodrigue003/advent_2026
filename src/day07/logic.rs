@@ -9,7 +9,7 @@ pub fn solve_part_one(lines: &RapidHashMap<String, Instruction>) -> i128 {
     coordinates.0 as i128 * 10_000_000 + coordinates.1 as i128
 }
 
-pub fn solve_part_two(lines: &RapidHashMap<String, Instruction>) -> i128 {
+pub fn solve_part_two(_lines: &RapidHashMap<String, Instruction>) -> i128 {
     // let mut cache = RapidHashMap::new();
     // let coordinates = get_coordinate("X", lines, &mut cache);
     // println!("{:?}", coordinates);
