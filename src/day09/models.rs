@@ -1,6 +1,14 @@
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
+pub enum Direction {
+    Top,
+    Right,
+    Bottom,
+    Left,
+}
+
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum Trace {
     Obstruction,
     Damaged,
@@ -118,6 +126,53 @@ impl Trace {
             // We can't because we have to many possibilities or not enough.
             // We don't check for dead here and consider the input is correctly formated
             _ => None,
+        }
+    }
+
+    pub fn is_intact(&self) -> bool {
+        match self {
+            Trace::Obstruction | Trace::Damaged => false,
+            Trace::Vertical
+            | Trace::Horizontal
+            | Trace::BottomRight
+            | Trace::BottomLeft
+            | Trace::TopRight
+            | Trace::TopLeft => true,
+        }
+    }
+
+    /// Returns the direction of travel after entering this trace from `direction`.
+    ///
+    /// `direction` is the direction of travel used to enter the tile, e.g.
+    /// `Direction::Top` means the trace is being followed upwards.
+    /// The trace is assumed to be intact.
+    pub fn get_output_direction(&self, direction: Direction) -> Direction {
+        match (self, direction) {
+            // Straight traces.
+            (Trace::Vertical, Direction::Top) => Direction::Top,
+            (Trace::Vertical, Direction::Bottom) => Direction::Bottom,
+            (Trace::Horizontal, Direction::Left) => Direction::Left,
+            (Trace::Horizontal, Direction::Right) => Direction::Right,
+
+            // TopLeft: connects bottom and right.
+            (Trace::TopLeft, Direction::Top) => Direction::Right,
+            (Trace::TopLeft, Direction::Left) => Direction::Bottom,
+
+            // TopRight: connects bottom and left.
+            (Trace::TopRight, Direction::Top) => Direction::Left,
+            (Trace::TopRight, Direction::Right) => Direction::Bottom,
+
+            // BottomLeft: connects top and right.
+            (Trace::BottomLeft, Direction::Bottom) => Direction::Right,
+            (Trace::BottomLeft, Direction::Left) => Direction::Top,
+
+            // BottomRight: connects top and left.
+            (Trace::BottomRight, Direction::Bottom) => Direction::Left,
+            (Trace::BottomRight, Direction::Right) => Direction::Top,
+
+            // Obstructions, damaged traces, or invalid turns cannot be reached
+            // when following an intact trace.
+            _ => unreachable!(),
         }
     }
 }

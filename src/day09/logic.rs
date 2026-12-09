@@ -1,4 +1,5 @@
-use crate::day09::models::{Mainboard, Trace};
+use crate::day09::models::{Direction, Mainboard, Trace};
+use rapidhash::{HashMapExt, RapidHashMap};
 use std::collections::VecDeque;
 
 pub fn solve_part_one(mainboard: &mut Mainboard) -> usize {
@@ -69,10 +70,115 @@ pub fn solve_part_one(mainboard: &mut Mainboard) -> usize {
         }
     }
 
-    // println!("{mainboard}");
+    println!("{mainboard}");
     mainboard.get_print_cost()
 }
 
-pub fn solve_part_two(_data: &Mainboard) -> u32 {
+fn move_in_direction((line, col): (usize, usize), direction: Direction) -> (usize, usize) {
+    match direction {
+        Direction::Top => (line - 1, col),
+        Direction::Right => (line, col + 1),
+        Direction::Bottom => (line + 1, col),
+        Direction::Left => (line, col - 1),
+    }
+}
+
+fn get_segment_other_end(
+    start_position: (usize, usize),
+    incoming_direction: Direction,
+    mainboard: &Mainboard,
+) -> (usize, usize) {
+    let mut position = start_position.clone();
+    let mut trace = mainboard.get(position.0, position.1);
+    let mut direction = incoming_direction;
+
+    loop {
+        // Get the output direction of the trace
+        direction = trace.get_output_direction(direction);
+
+        // get the target of the move
+        let target = move_in_direction(position.clone(), direction);
+
+        // Get the trace at this target
+        trace = mainboard.get(target.0, target.1);
+
+        // If the trace is not intact, we found the end, return
+        // We consider that it will always work, and we cannot see a trace that is not directed
+        // toward us otherwise the processed data is broken.
+        if !trace.is_intact() {
+            return position;
+        }
+
+        // Update position
+        position = target;
+    }
+}
+
+pub fn solve_part_two(mainboard: &mut Mainboard) -> u32 {
+    // We will first assign an id to each connected segment.
+    // The easiest way to do that is to start from each remaining damage trace and look for
+    // segment start from there
+
+    let mut segments: RapidHashMap<(usize, usize), usize> = RapidHashMap::new();
+    let mut segment_id = 0;
+    for line in 1..mainboard.height - 1 {
+        for col in 1..mainboard.width - 1 {
+            if mainboard.get(line, col) == Trace::Damaged {
+                // check top
+                let trace = mainboard.get(line - 1, col);
+                if trace.points_down() == Some(true) {
+                    let other_end =
+                        get_segment_other_end((line - 1, col), Direction::Top, mainboard);
+                    if !segments.contains_key(&other_end) {
+                        segments.insert((line - 1, col), segment_id);
+                        segments.insert(other_end, segment_id);
+                        segment_id += 1;
+                    }
+                }
+                // check right
+                let trace = mainboard.get(line, col + 1);
+                if trace.points_left() == Some(true) {
+                    let other_end =
+                        get_segment_other_end((line, col + 1), Direction::Right, mainboard);
+                    if !segments.contains_key(&other_end) {
+                        segments.insert((line, col + 1), segment_id);
+                        segments.insert(other_end, segment_id);
+                        segment_id += 1;
+                    }
+                }
+                // check bottom
+                let trace = mainboard.get(line + 1, col);
+                if trace.points_up() == Some(true) {
+                    let other_end =
+                        get_segment_other_end((line + 1, col), Direction::Bottom, mainboard);
+                    if !segments.contains_key(&other_end) {
+                        segments.insert((line + 1, col), segment_id);
+                        segments.insert(other_end, segment_id);
+                        segment_id += 1;
+                    }
+                }
+                // check left
+                let trace = mainboard.get(line, col - 1);
+                if trace.points_right() == Some(true) {
+                    let other_end =
+                        get_segment_other_end((line, col - 1), Direction::Left, mainboard);
+                    if !segments.contains_key(&other_end) {
+                        segments.insert((line, col - 1), segment_id);
+                        segments.insert(other_end, segment_id);
+                        segment_id += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // We will now do two things alternatively...
+    // First pass, check for segment extension that would break a segment.
+    for start in segments.keys().copied() {
+        // Since this is
+    }
+
+    println!("{:?}", &segments);
+
     0
 }

@@ -25,6 +25,6 @@ impl AdventSolution for Day09 {
     }
 
     fn solve_part_two(&mut self) -> i128 {
-        solve_part_two(self.parsed_data.as_ref().unwrap()) as i128
+        solve_part_two(self.parsed_data.as_mut().unwrap()) as i128
     }
 }
