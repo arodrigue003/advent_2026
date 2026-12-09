@@ -19,11 +19,11 @@ impl AdventSolution for Day11 {
         self.parsed_data = Some(parse_input(_data));
     }
 
-    fn solve_part_one(&self) -> i128 {
+    fn solve_part_one(&mut self) -> i128 {
         solve_part_one(self.parsed_data.as_ref().unwrap()) as i128
     }
 
-    fn solve_part_two(&self) -> i128 {
+    fn solve_part_two(&mut self) -> i128 {
         solve_part_two(self.parsed_data.as_ref().unwrap()) as i128
     }
 }

@@ -3,7 +3,7 @@ pub trait AdventSolution {
 
     fn prepare(&mut self) {}
 
-    fn solve_part_one(&self) -> i128;
+    fn solve_part_one(&mut self) -> i128;
 
-    fn solve_part_two(&self) -> i128;
+    fn solve_part_two(&mut self) -> i128;
 }
