@@ -4,26 +4,22 @@ use std::collections::BinaryHeap;
 
 use rapidhash::{HashMapExt, RapidHashMap};
 
-use crate::day10::models::{Area, Tile};
+use crate::day10::models::{Area, Map, Tile};
 
-fn get_neighbors(
-    node: (usize, usize),
-    height: usize,
-    width: usize,
-) -> impl Iterator<Item = (usize, usize)> {
-    (0..4).filter_map(move |i| match i {
-        0 if node.0 > 0 => Some((node.0 - 1, node.1)), // Left
-        1 if node.1 > 0 => Some((node.0, node.1 - 1)), // Up
-        2 if node.0 + 1 < width => Some((node.0 + 1, node.1)), // Right
-        3 if node.1 + 1 < height => Some((node.0, node.1 + 1)), // Bot
-        _ => None,
-    })
+fn get_neighbors(node: (usize, usize)) -> impl Iterator<Item = (usize, usize)> {
+    [
+        (node.0 - 1, node.1), // Left
+        (node.0, node.1 - 1), // Up
+        (node.0 + 1, node.1), // Right
+        (node.0, node.1 + 1), // Bot
+    ]
+    .into_iter()
 }
 
 // Inspired from petgraph
 
 /// An astar implementation that work for corruption maps that return the score map
-pub fn astar(map: &Area) -> Option<usize> {
+pub fn astar(area: &Area) -> Option<usize> {
     // The open Set
     let mut visit_next = BinaryHeap::new();
     // A node -> (f, h, g) mapping
@@ -35,14 +31,14 @@ pub fn astar(map: &Area) -> Option<usize> {
     // g is the known score
     let g = zero_score;
     // h is the estimate score
-    let h = map.end.1 - map.start.1 + map.end.0 - map.start.0;
+    let h = area.end.1 - area.start.1 + area.end.0 - area.start.0;
     // f is the total
     let f = g + h;
-    scores.insert(map.start, (f, h, g));
-    visit_next.push(MinScored((f, h, g), map.start));
+    scores.insert(area.start, (f, h, g));
+    visit_next.push(MinScored((f, h, g), area.start));
 
     while let Some(MinScored((f, h, g), node)) = visit_next.pop() {
-        if node == map.end {
+        if node == area.end {
             // We can do this here because there is a single path
             return Some(scores.get(&node).unwrap().2);
         }
@@ -63,21 +59,148 @@ pub fn astar(map: &Area) -> Option<usize> {
             }
         }
 
-        for next in get_neighbors(node, map.height, map.height) {
+        for next in get_neighbors(node) {
             // Don't go here if the bit is damaged
-            if map.grid[next.1][next.0] == Tile::Wall {
+            if area.grid[next.1][next.0] == Tile::Wall {
                 continue;
             }
 
             // Actual cost
             let neigh_g = g + 1;
             // Estimated cost
-            let neigh_h = map.end.1 - next.1 + map.end.0 - next.0;
+            let neigh_h = area.end.1 - next.1 + area.end.0 - next.0;
             // Total cost
             let neigh_f = neigh_g + neigh_h;
             let neigh_score = (neigh_f, neigh_h, neigh_g);
 
             match scores.entry(next) {
+                Occupied(mut entry) => {
+                    let (_, _, old_neigh_g) = *entry.get();
+                    if neigh_g >= old_neigh_g {
+                        // New cost isn't better
+                        continue;
+                    }
+                    entry.insert(neigh_score);
+                }
+                Vacant(entry) => {
+                    entry.insert(neigh_score);
+                }
+            }
+
+            visit_next.push(MinScored(neigh_score, next));
+        }
+    }
+
+    None
+}
+
+pub fn estimate_cost(map: &Map, position: &[(usize, usize)]) -> usize {
+    map.areas
+        .iter()
+        .enumerate()
+        .map(|(pos, area)| area.end.1 - position[pos].1 + area.end.0 - position[pos].0)
+        .max()
+        .unwrap()
+}
+
+pub fn is_goal(map: &Map, positions: &[(usize, usize)]) -> bool {
+    map.areas
+        .iter()
+        .enumerate()
+        .all(|(pos, area)| area.end.1 == positions[pos].1 && area.end.0 == positions[pos].0)
+}
+
+fn get_multi_neighbor(
+    map: &Map,
+    node: &[(usize, usize)],
+    dx: isize,
+    dy: isize,
+) -> Vec<(usize, usize)> {
+    node.iter()
+        .zip(&map.areas)
+        .map(|(&(x, y), area)| {
+            let next = ((x as isize + dx) as usize, (y as isize + dy) as usize);
+            if area.grid[next.1][next.0] == Tile::Wall {
+                (x, y) // blocked, don't move
+            } else {
+                next
+            }
+        })
+        .collect()
+}
+
+fn get_multi_neighbors<'a>(
+    map: &'a Map,
+    node: &'a [(usize, usize)],
+) -> impl Iterator<Item = Vec<(usize, usize)>> + 'a {
+    [
+        get_multi_neighbor(map, node, -1, 0), // Left
+        get_multi_neighbor(map, node, 0, -1), // Up
+        get_multi_neighbor(map, node, 1, 0),  // Right
+        get_multi_neighbor(map, node, 0, 1),  // Bot
+    ]
+    .into_iter()
+}
+
+/// A parallel astar version on a map instead of an area
+pub fn parallel_astar(map: &Map) -> Option<usize> {
+    // The open Set
+    let mut visit_next = BinaryHeap::new();
+    // A node -> (f, h, g) mapping
+    // We put scores on a vec for later reasons
+    let mut scores = RapidHashMap::new();
+
+    // Create the start position
+    let start: Vec<_> = map.areas.iter().map(|area| area.start.clone()).collect();
+
+    // Set starting conditions
+    let zero_score = 0;
+    // g is the known score
+    let g = zero_score;
+    // h is the estimate score
+    let h = estimate_cost(map, &start);
+    // f is the total
+    let f = g + h;
+    scores.insert(start.clone(), (f, h, g));
+    visit_next.push(MinScored((f, h, g), start));
+
+    while let Some(MinScored((f, h, g), node)) = visit_next.pop() {
+        if is_goal(map, &node) {
+            // We can do this here because there is a single path
+            return Some(scores.get(&node).unwrap().2);
+        }
+
+        match scores.entry(node.clone()) {
+            Occupied(mut entry) => {
+                let (_, _, old_g) = *entry.get();
+                // The node has already been expanded with a better cost.
+                if old_g < g {
+                    continue;
+                }
+                // NOTE: Because there's no closed set, we don't know if we expanded this node.
+                // if old_g = g we may be re-expanding this node, but won't insert new neigbours.
+                entry.insert((f, h, g));
+            }
+            Vacant(entry) => {
+                entry.insert((f, h, g));
+            }
+        }
+
+        for next in get_multi_neighbors(map, &node) {
+            // If we did not move, skip it
+            if next == node {
+                continue;
+            }
+
+            // Actual cost
+            let neigh_g = g + 1;
+            // Estimated cost
+            let neigh_h = estimate_cost(map, &next);
+            // Total cost
+            let neigh_f = neigh_g + neigh_h;
+            let neigh_score = (neigh_f, neigh_h, neigh_g);
+
+            match scores.entry(next.clone()) {
                 Occupied(mut entry) => {
                     let (_, _, old_neigh_g) = *entry.get();
                     if neigh_g >= old_neigh_g {

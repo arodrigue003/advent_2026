@@ -1,4 +1,4 @@
-use crate::day10::astar::astar;
+use crate::day10::astar::{astar, parallel_astar};
 use crate::day10::models::Map;
 
 pub fn solve_part_one(maps: &[Map]) -> usize {
@@ -12,6 +12,6 @@ pub fn solve_part_one(maps: &[Map]) -> usize {
         .product()
 }
 
-pub fn solve_part_two(_maps: &[Map]) -> u32 {
-    0
+pub fn solve_part_two(maps: &[Map]) -> usize {
+    maps.iter().map(|map| parallel_astar(map).unwrap()).product()
 }
