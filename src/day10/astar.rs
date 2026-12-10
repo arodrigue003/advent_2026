@@ -1,24 +1,23 @@
+use rapidhash::{HashMapExt, RapidHashMap};
 use std::cmp::Ordering;
 use std::collections::hash_map::Entry::{Occupied, Vacant};
-use std::collections::BinaryHeap;
-
-use rapidhash::{HashMapExt, RapidHashMap};
+use std::collections::{BinaryHeap, VecDeque};
 
 use crate::day10::models::{Area, Map, Tile};
 
 fn get_neighbors(node: (usize, usize)) -> impl Iterator<Item = (usize, usize)> {
     [
-        (node.0 - 1, node.1), // Left
-        (node.0, node.1 - 1), // Up
-        (node.0 + 1, node.1), // Right
-        (node.0, node.1 + 1), // Bot
+        (node.0 - 1, node.1), // Up
+        (node.0, node.1 - 1), // Left
+        (node.0 + 1, node.1), // Bottom
+        (node.0, node.1 + 1), // Right
     ]
     .into_iter()
 }
 
 // Inspired from petgraph
 
-/// An astar implementation that work for corruption maps that return the score map
+/// An astar implementation that work with maps without creating the graph
 pub fn astar(area: &Area) -> Option<usize> {
     // The open Set
     let mut visit_next = BinaryHeap::new();
@@ -60,8 +59,8 @@ pub fn astar(area: &Area) -> Option<usize> {
         }
 
         for next in get_neighbors(node) {
-            // Don't go here if the bit is damaged
-            if area.grid[next.1][next.0] == Tile::Wall {
+            // Don't go here if it is a wall
+            if area.grid[next.0][next.1] == Tile::Wall {
                 continue;
             }
 
@@ -94,11 +93,22 @@ pub fn astar(area: &Area) -> Option<usize> {
     None
 }
 
-pub fn estimate_cost(map: &Map, position: &[(usize, usize)]) -> usize {
+#[allow(dead_code)]
+fn estimate_cost_manhattan(map: &Map, position: &[(usize, usize)]) -> usize {
     map.areas
         .iter()
         .enumerate()
         .map(|(pos, area)| area.end.1 - position[pos].1 + area.end.0 - position[pos].0)
+        .max()
+        .unwrap()
+}
+
+#[allow(dead_code)]
+fn estimate_cost(distances: &[Vec<Vec<usize>>], positions: &[(usize, usize)]) -> usize {
+    distances
+        .iter()
+        .enumerate()
+        .map(|(pos, distance)| distance[positions[pos].0][positions[pos].1])
         .max()
         .unwrap()
 }
@@ -113,15 +123,15 @@ pub fn is_goal(map: &Map, positions: &[(usize, usize)]) -> bool {
 fn get_multi_neighbor(
     map: &Map,
     node: &[(usize, usize)],
-    dx: isize,
-    dy: isize,
+    d_line: isize,
+    d_col: isize,
 ) -> Vec<(usize, usize)> {
     node.iter()
         .zip(&map.areas)
-        .map(|(&(x, y), area)| {
-            let next = ((x as isize + dx) as usize, (y as isize + dy) as usize);
-            if area.grid[next.1][next.0] == Tile::Wall {
-                (x, y) // blocked, don't move
+        .map(|(&(line, col), area)| {
+            let next = ((line as isize + d_line) as usize, (col as isize + d_col) as usize);
+            if area.grid[next.0][next.1] == Tile::Wall {
+                (line, col) // blocked, don't move
             } else {
                 next
             }
@@ -134,16 +144,49 @@ fn get_multi_neighbors<'a>(
     node: &'a [(usize, usize)],
 ) -> impl Iterator<Item = Vec<(usize, usize)>> + 'a {
     [
-        get_multi_neighbor(map, node, -1, 0), // Left
-        get_multi_neighbor(map, node, 0, -1), // Up
-        get_multi_neighbor(map, node, 1, 0),  // Right
-        get_multi_neighbor(map, node, 0, 1),  // Bot
+        get_multi_neighbor(map, node, -1, 0), // Up
+        get_multi_neighbor(map, node, 0, -1), // Left
+        get_multi_neighbor(map, node, 1, 0),  // Bottom
+        get_multi_neighbor(map, node, 0, 1),  // Right
     ]
     .into_iter()
 }
 
-/// A parallel astar version on a map instead of an area
+pub fn compute_distances(area: &Area) -> Vec<Vec<usize>> {
+    // Create the distance matrix
+    let mut distances = vec![vec![usize::MAX; area.width]; area.height];
+    distances[area.end.0][area.end.1] = 0;
+
+    let mut queue = VecDeque::new();
+    queue.push_back(area.end);
+
+    while let Some(node) = queue.pop_front() {
+        let distance = distances[node.0][node.1];
+        for next in get_neighbors(node) {
+            // Don't go here if it is a wall
+            if area.grid[next.0][next.1] == Tile::Wall {
+                continue;
+            }
+
+            if distances[next.0][next.1] == usize::MAX {
+                distances[next.0][next.1] = distance + 1;
+                queue.push_back(next)
+            }
+        }
+    }
+
+    distances
+}
+
+/// A "parallel" astar version on a map instead of an area
 pub fn parallel_astar(map: &Map) -> Option<usize> {
+    // Precompute distances with bfs
+    let distances: Vec<Vec<Vec<usize>>> = map
+        .areas
+        .iter()
+        .map(|area| compute_distances(area))
+        .collect();
+
     // The open Set
     let mut visit_next = BinaryHeap::new();
     // A node -> (f, h, g) mapping
@@ -158,7 +201,7 @@ pub fn parallel_astar(map: &Map) -> Option<usize> {
     // g is the known score
     let g = zero_score;
     // h is the estimate score
-    let h = estimate_cost(map, &start);
+    let h = estimate_cost(&distances, &start);
     // f is the total
     let f = g + h;
     scores.insert(start.clone(), (f, h, g));
@@ -195,7 +238,7 @@ pub fn parallel_astar(map: &Map) -> Option<usize> {
             // Actual cost
             let neigh_g = g + 1;
             // Estimated cost
-            let neigh_h = estimate_cost(map, &next);
+            let neigh_h = estimate_cost(&distances, &next);
             // Total cost
             let neigh_f = neigh_g + neigh_h;
             let neigh_score = (neigh_f, neigh_h, neigh_g);
