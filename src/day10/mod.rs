@@ -2,16 +2,18 @@ mod logic;
 mod models;
 mod parser;
 
+mod astar;
 #[cfg(test)]
 mod tests;
 
 use crate::day10::logic::{solve_part_one, solve_part_two};
+use crate::day10::models::Map;
 use crate::day10::parser::parse_input;
 use crate::models::AdventSolution;
 
 #[derive(Default)]
 pub struct Day10 {
-    parsed_data: Option<String>,
+    parsed_data: Option<Vec<Map>>,
 }
 
 impl AdventSolution for Day10 {
