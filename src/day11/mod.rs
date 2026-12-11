@@ -6,12 +6,13 @@ mod parser;
 mod tests;
 
 use crate::day11::logic::{solve_part_one, solve_part_two};
+use crate::day11::models::Operation;
 use crate::day11::parser::parse_input;
 use crate::models::AdventSolution;
 
 #[derive(Default)]
 pub struct Day11 {
-    parsed_data: Option<String>,
+    parsed_data: Option<Vec<Operation>>,
 }
 
 impl AdventSolution for Day11 {
