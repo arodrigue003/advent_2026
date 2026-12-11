@@ -1,3 +1,5 @@
+use rangemap::RangeInclusiveSet;
+
 use crate::day11::models::Instruction;
 
 pub fn solve_part_one(instructions: &[Instruction]) -> i64 {
@@ -9,17 +11,18 @@ pub fn solve_part_one(instructions: &[Instruction]) -> i64 {
     acc
 }
 
-pub fn solve_part_two(instructions: &[Instruction]) -> u32 {
-    let mut accs = vec![2026];
+pub fn solve_part_two(instructions: &[Instruction]) -> i64 {
+    let mut accs = RangeInclusiveSet::new();
+    accs.insert(2026..=2026);
 
     for instruction in instructions.iter().rev() {
         accs = accs
             .into_iter()
             .flat_map(|target| instruction.evaluate_backward(target))
             .collect();
-        accs.sort();
-        println!("{:?}", &accs);
     }
 
-    accs.len() as u32
+    accs.iter()
+        .map(|range| range.end() - range.start() + 1)
+        .sum()
 }
