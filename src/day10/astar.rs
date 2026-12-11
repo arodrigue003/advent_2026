@@ -1,7 +1,8 @@
-use rapidhash::{HashMapExt, RapidHashMap};
 use std::cmp::Ordering;
 use std::collections::hash_map::Entry::{Occupied, Vacant};
 use std::collections::{BinaryHeap, VecDeque};
+
+use rapidhash::{HashMapExt, RapidHashMap};
 
 use crate::day10::models::{Area, Map, Tile};
 
@@ -94,7 +95,7 @@ pub fn astar(area: &Area) -> Option<usize> {
 }
 
 #[allow(dead_code)]
-fn estimate_cost_manhattan(map: &Map, position: &[(usize, usize)]) -> usize {
+pub fn estimate_cost_manhattan(map: &Map, position: &[(usize, usize)]) -> usize {
     map.areas
         .iter()
         .enumerate()
@@ -104,7 +105,7 @@ fn estimate_cost_manhattan(map: &Map, position: &[(usize, usize)]) -> usize {
 }
 
 #[allow(dead_code)]
-fn estimate_cost(distances: &[Vec<Vec<usize>>], positions: &[(usize, usize)]) -> usize {
+pub fn estimate_cost(distances: &[Vec<Vec<usize>>], positions: &[(usize, usize)]) -> usize {
     distances
         .iter()
         .enumerate()
@@ -129,7 +130,10 @@ fn get_multi_neighbor(
     node.iter()
         .zip(&map.areas)
         .map(|(&(line, col), area)| {
-            let next = ((line as isize + d_line) as usize, (col as isize + d_col) as usize);
+            let next = (
+                (line as isize + d_line) as usize,
+                (col as isize + d_col) as usize,
+            );
             if area.grid[next.0][next.1] == Tile::Wall {
                 (line, col) // blocked, don't move
             } else {
@@ -184,7 +188,7 @@ pub fn parallel_astar(map: &Map) -> Option<usize> {
     let distances: Vec<Vec<Vec<usize>>> = map
         .areas
         .iter()
-        .map(|area| compute_distances(area))
+        .map(compute_distances)
         .collect();
 
     // The open Set
@@ -194,7 +198,7 @@ pub fn parallel_astar(map: &Map) -> Option<usize> {
     let mut scores = RapidHashMap::new();
 
     // Create the start position
-    let start: Vec<_> = map.areas.iter().map(|area| area.start.clone()).collect();
+    let start: Vec<_> = map.areas.iter().map(|area| area.start).collect();
 
     // Set starting conditions
     let zero_score = 0;
@@ -209,6 +213,8 @@ pub fn parallel_astar(map: &Map) -> Option<usize> {
 
     while let Some(MinScored((f, h, g), node)) = visit_next.pop() {
         if is_goal(map, &node) {
+            println!("{}", scores.len());
+
             // We can do this here because there is a single path
             return Some(scores.get(&node).unwrap().2);
         }

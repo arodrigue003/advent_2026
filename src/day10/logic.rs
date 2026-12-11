@@ -13,5 +13,7 @@ pub fn solve_part_one(maps: &[Map]) -> usize {
 }
 
 pub fn solve_part_two(maps: &[Map]) -> usize {
-    maps.iter().map(|map| parallel_astar(map).unwrap()).product()
+    maps.iter()
+        .map(|map| parallel_astar(map).unwrap())
+        .product()
 }
